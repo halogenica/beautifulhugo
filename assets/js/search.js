@@ -1,7 +1,6 @@
 const resultsPerPage = 10;
 let searchEngine = null;
-let cachedResults = [];
-let cachedQuery = '';
+let searchSeq = 0;
 
 // Utility: escape HTML to prevent XSS
 function escapeHtml(text) {
@@ -44,68 +43,87 @@ async function initSearch() {
     searchEngine = await window.BeautifulHugoSearch.getEngine();
     autoSearchFromUrl();
   } catch (e) {
-    console.error('Failed to load search index:', e);
-    const container = document.getElementById('resultsContainer');
-    if (container) {
-      container.innerHTML = '<div class="no-results">' + (window.searchConfig ? window.searchConfig.errorIndexLoad : '') + '</div>';
-    }
+    console.error('Failed to load search engine:', e);
+    showLoadError();
   }
 }
 
-window.doSearch = function(page, push) {
+function showLoadError() {
+  const container = document.getElementById('resultsContainer');
+  if (container) {
+    container.innerHTML = '<div class="no-results">' + (window.searchConfig ? window.searchConfig.errorIndexLoad : '') + '</div>';
+  }
+}
+
+// Search engines return Promise<{ total, results }> and page through the
+// results with limit/offset, so the theme only fetches the page shown.
+window.doSearch = async function(page, push) {
   page = page || 1;
   const input = document.getElementById('searchInput');
   if (!input) return;
   const query = input.value.trim();
 
+  const container = document.getElementById('resultsContainer');
+  const paginationContainer = document.getElementById('search-pagination');
+
   if (!query) {
+    searchSeq++;
     updateUrl('', 1, push);
-    const container = document.getElementById('resultsContainer');
     if (container) container.innerHTML = '';
+    if (paginationContainer) paginationContainer.innerHTML = '';
     return;
   }
 
   updateUrl(query, page, push);
 
-  const container = document.getElementById('resultsContainer');
   if (container) {
     container.innerHTML = '<div class="results-info">' + (window.searchConfig ? window.searchConfig.loadingText : '') + '</div>';
   }
 
   if (!searchEngine) {
-    if (container) {
-      container.innerHTML = '<div class="no-results">' + (window.searchConfig ? window.searchConfig.errorIndexLoading : '') + '</div>';
+    try {
+      searchEngine = await window.BeautifulHugoSearch.getEngine();
+    } catch (e) {
+      console.error('Failed to load search engine:', e);
+      showLoadError();
+      return;
     }
-    return;
   }
 
-  const results = searchEngine.search(query);
-  cachedResults = results;
-  cachedQuery = query;
-  renderResults(query, page);
+  const seq = ++searchSeq;
+  try {
+    const response = await searchEngine.search(query, {
+      limit: resultsPerPage,
+      offset: (page - 1) * resultsPerPage
+    });
+    if (seq !== searchSeq) return; // a newer search has started
+    renderResults(query, page, (response && response.results) || [], (response && response.total) || 0);
+  } catch (e) {
+    console.error('Search failed:', e);
+    if (seq === searchSeq && container) {
+      container.innerHTML = '<div class="no-results">' + (window.searchConfig ? window.searchConfig.errorIndexLoad : '') + '</div>';
+    }
+  }
 };
 
-function renderResults(query, page) {
+function renderResults(query, page, results, totalResults) {
   const container = document.getElementById('resultsContainer');
+  const paginationContainer = document.getElementById('search-pagination');
   if (!container) return;
-  const totalResults = cachedResults.length;
 
   if (totalResults === 0) {
     const noResultsText = window.searchConfig ? window.searchConfig.noResultsText : '';
     container.innerHTML = '<div class="no-results">' + noResultsText + '<strong>' + escapeHtml(query) + '</strong></div>';
+    if (paginationContainer) paginationContainer.innerHTML = '';
     return;
   }
-
-  const start = (page - 1) * resultsPerPage;
-  const end = Math.min(start + resultsPerPage, totalResults);
-  const pageResults = cachedResults.slice(start, end);
 
   const resultText = totalResults > 1
     ? (window.searchConfig ? window.searchConfig.resultPlural : '')
     : (window.searchConfig ? window.searchConfig.resultSingular : '');
   let html = '<div class="results-info"> ' + totalResults + ' ' + resultText + '<strong>' + escapeHtml(query) + '</strong></div>';
 
-    pageResults.forEach(function(data) {
+    results.forEach(function(data) {
       html += '<div class="result">';
       html += '<a class="result-title" href="' + escapeHtml(data.url) + '">' +
       escapeHtml(decodeHtml(data.title) || (window.searchConfig ? window.searchConfig.untitledText : '')) + '</a>';
@@ -117,7 +135,6 @@ function renderResults(query, page) {
 
   container.innerHTML = html;
 
-  const paginationContainer = document.getElementById('search-pagination');
   if (paginationContainer) {
     paginationContainer.innerHTML = renderPagination(page, totalResults);
   }
@@ -190,24 +207,20 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('popstate', function() {
       const params = new URLSearchParams(window.location.search);
       const query = params.get('q');
-      const container = document.getElementById('resultsContainer');
       const input = document.getElementById('searchInput');
 
       if (!query) {
+        searchSeq++;
         if (input) input.value = '';
+        const container = document.getElementById('resultsContainer');
         if (container) container.innerHTML = '';
-        cachedResults = [];
-        cachedQuery = '';
+        const pager = document.getElementById('search-pagination');
+        if (pager) pager.innerHTML = '';
         return;
       }
 
-      const page = parseInt(params.get('page'), 10) || 1;
       if (input) input.value = query;
 
-      if (cachedResults.length > 0 && cachedQuery === query) {
-        renderResults(query, page);
-      } else {
-        window.doSearch(page);
-      }
+      window.doSearch(parseInt(params.get('page'), 10) || 1);
     });
 });

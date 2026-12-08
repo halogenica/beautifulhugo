@@ -1,12 +1,28 @@
+{{- /* Resolve the search provider from Params.search.provider (the legacy
+       "providor" spelling still works). "fuse" is the default; "hugo" uses
+       the client-side search index that Hugo 0.172.0+ can build itself and
+       needs "enable = true" under [search] in the site configuration. */ -}}
 {{- $provider := "none" -}}
 
 {{- with site.Params.search -}}
   {{- $provider = lower (.provider | default (.providor | default "fuse")) -}}
 {{- end -}}
 
-{{- if or (eq $provider "fuse") (eq $provider "none") -}}
+{{- if in (slice "fuse" "none") $provider -}}
   {{- return $provider -}}
-{{- else -}}
-  {{- errorf "search.provider must be one of \"fuse\" or \"none\" (got %q)" $provider -}}
-  {{- return "none" -}}
 {{- end -}}
+
+{{- if eq $provider "hugo" -}}
+  {{- if lt hugo.Version "0.172.0" -}}
+    {{- errorf "Params.search.provider = %q needs Hugo 0.172.0 or newer to build the search index; this build uses %s. Use %q instead, or upgrade Hugo" $provider hugo.Version "fuse" -}}
+    {{- return "none" -}}
+  {{- end -}}
+  {{- if not site.SearchClient -}}
+    {{- errorf "Params.search.provider = %q needs Hugo's built-in search enabled: set enable = true under [search] in the site configuration (https://gohugo.io/configuration/search/)" $provider -}}
+    {{- return "none" -}}
+  {{- end -}}
+  {{- return "hugo" -}}
+{{- end -}}
+
+{{- errorf "search.provider must be one of \"fuse\", \"hugo\", or \"none\" (got %q)" $provider -}}
+{{- return "none" -}}

@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        hugo: [0.146.2, 0.155.2, 0.163.0, 0.170.0]
+        hugo: [0.146.2, 0.155.2, 0.163.0, 0.170.0, 0.172.0]
     steps:
       - name: Install Hugo CLI
         run: >
@@ -66,5 +66,47 @@ jobs:
           --gc
           -s exampleSite
           -d public-selfhosted
+          --logLevel info
+          --panicOnWarning
+
+  # Params.search.provider = "hugo" uses the client-side search index that
+  # Hugo itself generates, which needs Hugo 0.172.0 or newer.
+  search:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Hugo CLI
+        run: >
+          wget -O ${{ runner.temp }}/hugo.deb
+          https://github.com/gohugoio/hugo/releases/download/v0.172.0/hugo_0.172.0_linux-amd64.deb
+          && sudo dpkg -i ${{ runner.temp }}/hugo.deb
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Cache processed images and fetched vendor files
+        uses: actions/cache@v4
+        with:
+          path: |
+            exampleSite/resources/_gen
+            ${{ runner.temp }}/hugo_cache
+          key: hugo-resources-0.172.0-search-${{ hashFiles('exampleSite/content/**', 'exampleSite/hugo.toml', 'assets/**', 'data/**') }}
+          restore-keys: hugo-resources-0.172.0-search-
+
+      # The environment switches the example site to Hugo's built-in search
+      # (the [search] section is site configuration, so it cannot live in the
+      # theme) without changing any file.
+      - name: Build with Hugo (hugo search provider)
+        env:
+          HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
+          HUGO_SEARCH_ENABLE: true
+          HUGO_PARAMS_SEARCH_PROVIDER: hugo
+        run: >
+          hugo
+          --minify
+          --gc
+          -s exampleSite
+          -d public-search
           --logLevel info
           --panicOnWarning
