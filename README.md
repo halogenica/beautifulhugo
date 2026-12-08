@@ -28,7 +28,7 @@ A submodule points to a commit, not to a tag. To use a release, check out the
 tag in the submodule and commit the result:
 
 ```sh
-git -C themes/beautifulhugo checkout v5.0.0
+git -C themes/beautifulhugo checkout v5.3.0
 git add themes/beautifulhugo
 ```
 
@@ -40,7 +40,7 @@ hugo mod get github.com/halogenica/beautifulhugo/v5
 ```
 
 The `/v5` suffix is the major version of the theme. Pin an exact release with
-`hugo mod get github.com/halogenica/beautifulhugo/v5@v5.0.0`, or stay up to date
+`hugo mod get github.com/halogenica/beautifulhugo/v5@v5.3.0`, or stay up to date
 with `hugo mod get -u`.
 
 If using Hugo modules, add this to your `hugo.toml`:
