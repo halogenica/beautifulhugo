@@ -39,10 +39,20 @@ function updateUrl(query, page, push) {
 }
 
 async function initSearch() {
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get('q');
+  const input = document.getElementById('searchInput');
+  if (query && input) {
+    input.value = query;
+    window.doSearch(parseInt(params.get('page'), 10) || 1);
+    return;
+  }
+
+  const seq = searchSeq;
   try {
     searchEngine = await window.BeautifulHugoSearch.getEngine();
-    autoSearchFromUrl();
   } catch (e) {
+    if (seq !== searchSeq) return;
     console.error('Failed to load search engine:', e);
     showLoadError();
   }
@@ -65,12 +75,12 @@ window.doSearch = async function(page, push) {
 
   const container = document.getElementById('resultsContainer');
   const paginationContainer = document.getElementById('search-pagination');
+  const seq = ++searchSeq;
+  if (paginationContainer) paginationContainer.innerHTML = '';
 
   if (!query) {
-    searchSeq++;
     updateUrl('', 1, push);
     if (container) container.innerHTML = '';
-    if (paginationContainer) paginationContainer.innerHTML = '';
     return;
   }
 
@@ -84,19 +94,20 @@ window.doSearch = async function(page, push) {
     try {
       searchEngine = await window.BeautifulHugoSearch.getEngine();
     } catch (e) {
+      if (seq !== searchSeq) return;
       console.error('Failed to load search engine:', e);
       showLoadError();
       return;
     }
   }
 
-  const seq = ++searchSeq;
+  if (seq !== searchSeq) return;
   try {
     const response = await searchEngine.search(query, {
       limit: resultsPerPage,
       offset: (page - 1) * resultsPerPage
     });
-    if (seq !== searchSeq) return; // a newer search has started
+    if (seq !== searchSeq) return;
     renderResults(query, page, (response && response.results) || [], (response && response.total) || 0);
   } catch (e) {
     console.error('Search failed:', e);
@@ -164,38 +175,33 @@ function renderPagination(currentPage, totalResults) {
   return html;
 }
 
-function autoSearchFromUrl() {
-  const params = new URLSearchParams(window.location.search);
-  const query = params.get('q');
-  const page = parseInt(params.get('page'), 10) || 1;
-
-  if (query) {
-    const input = document.getElementById('searchInput');
-    if (input) {
-      input.value = query;
-      window.doSearch(page);
-    }
-  }
-}
-
 // Initialize on load
 document.addEventListener('DOMContentLoaded', () => {
     initSearch();
 
     const searchInput = document.getElementById('searchInput');
+    const paginationContainer = document.getElementById('search-pagination');
+    let debounceTimer;
 
     if (searchInput) {
-      let debounceTimer;
       searchInput.addEventListener('input', function() {
         clearTimeout(debounceTimer);
+        if (!searchInput.value.trim()) {
+          window.doSearch();
+          return;
+        }
+        searchSeq++;
+        if (paginationContainer) paginationContainer.innerHTML = '';
         debounceTimer = setTimeout(function() { window.doSearch(); }, 200);
       });
       searchInput.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') window.doSearch();
+        if (e.key === 'Enter') {
+          clearTimeout(debounceTimer);
+          window.doSearch();
+        }
       });
     }
 
-    const paginationContainer = document.getElementById('search-pagination');
     if (paginationContainer) {
       paginationContainer.addEventListener('click', function(e) {
         const button = e.target.closest('[data-page]');
@@ -205,6 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.addEventListener('popstate', function() {
+      clearTimeout(debounceTimer);
       const params = new URLSearchParams(window.location.search);
       const query = params.get('q');
       const input = document.getElementById('searchInput');

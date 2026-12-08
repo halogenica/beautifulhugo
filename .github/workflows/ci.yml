@@ -73,16 +73,19 @@ jobs:
   search:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Test search request handling
+        run: node --test tests/search.test.cjs
+
       - name: Install Hugo CLI
         run: >
           wget -O ${{ runner.temp }}/hugo.deb
           https://github.com/gohugoio/hugo/releases/download/v0.172.0/hugo_0.172.0_linux-amd64.deb
           && sudo dpkg -i ${{ runner.temp }}/hugo.deb
-
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - name: Cache processed images and fetched vendor files
         uses: actions/cache@v4

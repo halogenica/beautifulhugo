@@ -55,6 +55,8 @@
     var avatar = document.querySelector('.navbar-custom .avatar-container');
     var navbar = document.querySelector('.navbar-custom');
     if (!overlay) return;
+    clearTimeout(debounceTimer);
+    searchSeq++;
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     if (avatar) avatar.style.visibility = '';
@@ -112,15 +114,12 @@
     return div.innerHTML;
   }
 
-  function doSearch(query) {
-    var results = document.getElementById('navbar-search-results');
-    if (!results) return;
-    if (!query || query.length < 2) { searchSeq++; results.innerHTML = ''; return; }
-    if (!searchEngine) { loadSearch(function () { doSearch(query); }); return; }
+  function doSearch(query, seq) {
+    if (seq !== searchSeq) return;
+    if (!searchEngine) { loadSearch(function () { doSearch(query, seq); }); return; }
 
-    var seq = ++searchSeq;
     searchEngine.search(query, { limit: 8 }).then(function (response) {
-      if (seq !== searchSeq) return; // a newer query has started
+      if (seq !== searchSeq) return;
       renderHits(query, (response && response.results) || []);
     }).catch(function (e) {
       if (seq !== searchSeq) return;
@@ -172,16 +171,19 @@
     if (closeBtn) closeBtn.addEventListener('click', closeSearch);
 
     if (input) {
+      var results = document.getElementById('navbar-search-results');
       input.addEventListener('input', function () {
         clearTimeout(debounceTimer);
+        var seq = ++searchSeq;
+        if (results) results.innerHTML = '';
         var query = this.value.trim();
-        debounceTimer = setTimeout(function () { doSearch(query); }, 300);
+        if (query.length < 2) return;
+        debounceTimer = setTimeout(function () { doSearch(query, seq); }, 300);
       });
 
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
           e.preventDefault();
-          var results = document.getElementById('navbar-search-results');
           if (results) {
             var first = results.querySelector('.navbar-search-result-item');
             if (first) { first.click(); return; }
