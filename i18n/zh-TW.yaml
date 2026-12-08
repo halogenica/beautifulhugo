@@ -59,8 +59,6 @@
   translation: "個結果："
 - id: searchErrorIndexLoad
   translation: "載入搜尋索引時發生錯誤。"
-- id: searchErrorIndexLoading
-  translation: "搜尋索引仍在載入中。"
 - id: searchPrevText
   translation: "上一頁"
 - id: searchNextText

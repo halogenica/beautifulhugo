@@ -1,20 +1,14 @@
-{{- /* Resolve the search provider from Params.search.provider (the legacy
-       "providor" spelling still works). "fuse" is the default; "hugo" uses
-       the client-side search index that Hugo 0.172.0+ can build itself and
-       needs "enable = true" under [search] in the site configuration.
+{{- /* Print the provider for compatibility with Hugo versions before 0.166.0. */ -}}
+{{- $search := site.Params.search | default dict -}}
+{{- $provider := lower ($search.provider | default ($search.providor | default "")) -}}
 
-       The result is the partial's rendered output, not a `return` value:
-       `return` with a value only works in every position from Hugo 0.166.0
-       on, and this partial must behave the same on all supported versions.
-       Every branch prints exactly one value, so the callers always capture
-       a clean string. */ -}}
-{{- $provider := "none" -}}
-
-{{- with site.Params.search -}}
-  {{- $provider = lower (.provider | default (.providor | default "fuse")) -}}
-{{- end -}}
-
-{{- if in (slice "fuse" "none") $provider -}}
+{{- if not $provider -}}
+  {{- if and (ge hugo.Version "0.172.0") site.SearchClient -}}
+    {{- "hugo" -}}
+  {{- else -}}
+    {{- cond (isset site.Params "search") "fuse" "none" -}}
+  {{- end -}}
+{{- else if in (slice "fuse" "none") $provider -}}
   {{- $provider -}}
 {{- else if eq $provider "hugo" -}}
   {{- if lt hugo.Version "0.172.0" -}}

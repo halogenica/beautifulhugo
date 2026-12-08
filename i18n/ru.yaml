@@ -59,8 +59,6 @@
   translation: "результатов для "
 - id: searchErrorIndexLoad
   translation: "Ошибка загрузки поискового индекса."
-- id: searchErrorIndexLoading
-  translation: "Поисковый индекс ещё загружается."
 - id: searchPrevText
   translation: "Предыдущий"
 - id: searchNextText

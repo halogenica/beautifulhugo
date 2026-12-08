@@ -59,8 +59,6 @@
   translation: "resultaten voor "
 - id: searchErrorIndexLoad
   translation: "Fout bij laden van zoekindex."
-- id: searchErrorIndexLoading
-  translation: "Zoekindex is nog aan het laden."
 - id: searchPrevText
   translation: "Vorige"
 - id: searchNextText

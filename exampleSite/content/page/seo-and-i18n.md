@@ -377,7 +377,11 @@ The theme can render a search page (a page with `layout: search`) and a navbar s
 
 | Param | Type | Default | Description |
 |-------|------|---------|-------------|
-| `[Params.search] provider` | string | `"fuse"` | Search provider to use: `"fuse"`, `"hugo"` (Hugo 0.172.0+), or `"none"` to disable the built-in search UI. |
+| `[Params.search] provider` | string | Automatic | Set to `"fuse"`, `"hugo"` (Hugo 0.172.0+), or `"none"` to disable the built-in search UI. |
+
+If you omit `provider`, the theme uses Hugo search when the site enables it.
+Otherwise, the theme uses Fuse when `[Params.search]` is present and disables
+the search UI when it is absent.
 
 ```toml
 [Params.search]
@@ -431,14 +435,12 @@ theme imports that module on demand — when the search overlay opens or the
 search page loads — and a query downloads only the index chunks it needs.
 No JSON output configuration is required.
 
-Enable the index in the site configuration (Hugo does not merge a `[search]` section from a theme) and switch the provider:
+Enable the index in the site configuration. The theme selects Hugo search
+automatically when you omit `provider` under `[Params.search]`.
 
 ```toml
 [search]
   enable = true
-
-[Params.search]
-  provider = "hugo"
 ```
 
 What gets indexed is configured under `[search]`, not with `searchSections`

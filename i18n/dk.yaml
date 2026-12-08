@@ -59,8 +59,6 @@
   translation: "resultater for "
 - id: searchErrorIndexLoad
   translation: "Fejl ved indlæsning af søgeindeks."
-- id: searchErrorIndexLoading
-  translation: "Søgeindeks indlæses stadig."
 - id: searchPrevText
   translation: "Forrige"
 - id: searchNextText

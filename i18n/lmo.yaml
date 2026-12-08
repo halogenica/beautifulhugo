@@ -102,8 +102,6 @@
   translation: "resultaa per "
 - id: searchErrorIndexLoad
   translation: "Errur in del caregà l'indes de ricerca."
-- id: searchErrorIndexLoading
-  translation: "L'indes de ricerca el sta anmò caregand."
 - id: searchPrevText
   translation: "Prima"
 - id: searchNextText

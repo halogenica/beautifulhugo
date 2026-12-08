@@ -59,8 +59,6 @@
   translation: "件の結果："
 - id: searchErrorIndexLoad
   translation: "検索インデックスの読み込みエラー。"
-- id: searchErrorIndexLoading
-  translation: "検索インデックスはまだ読み込み中です。"
 - id: searchPrevText
   translation: "前へ"
 - id: searchNextText

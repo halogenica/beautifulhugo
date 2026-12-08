@@ -80,11 +80,8 @@ enableGitInfo = true
   sourceRepo = "https://github.com/halogenica/beautifulhugo/blob/master/exampleSite/"
 
   [Params.search]
-    # "fuse" (default): the theme builds a JSON index searched by Fuse.js.
-    # "hugo": Hugo's own client-side search index (needs Hugo 0.172.0+ and
-    #   [search] enable = true; see content/page/seo-and-i18n.md).
-    # "none": no built-in search UI.
-    provider = "fuse"
+    # Defaults to "hugo" when native search is enabled, or "fuse" otherwise.
+    # Set provider to "fuse", "hugo", or "none" to override this choice.
 
 [[Params.bigimg]]
   src = "/img/triangle.jpg"
@@ -275,8 +272,7 @@ home = ["HTML", "RSS", "JSON"]
 section = ["HTML", "RSS"]
 page = ["HTML"]
 
-# Hugo's built-in client-side search index (Hugo 0.172.0+). Used by the theme
-# when [Params.search] provider = "hugo"; the [search] section is site
-# configuration, so a theme cannot set it for you.
+# Hugo's built-in client-side search index (Hugo 0.172.0+). The theme uses
+# this index unless [Params.search] sets a different provider.
 # [search]
 #   enable = true

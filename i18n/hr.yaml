@@ -59,8 +59,6 @@
   translation: "rezultata za "
 - id: searchErrorIndexLoad
   translation: "Greška pri učitavanju indeksa pretrage."
-- id: searchErrorIndexLoading
-  translation: "Indeks pretrage se još učitava."
 - id: searchPrevText
   translation: "Prethodno"
 - id: searchNextText

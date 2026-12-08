@@ -69,8 +69,7 @@ jobs:
           --logLevel info
           --panicOnWarning
 
-  # Params.search.provider = "hugo" uses the client-side search index that
-  # Hugo itself generates, which needs Hugo 0.172.0 or newer.
+  # Check that enabling native search selects the Hugo provider automatically.
   search:
     runs-on: ubuntu-latest
     steps:
@@ -101,7 +100,6 @@ jobs:
         env:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
           HUGO_SEARCH_ENABLE: true
-          HUGO_PARAMS_SEARCH_PROVIDER: hugo
         run: >
           hugo
           --minify
@@ -110,3 +108,6 @@ jobs:
           -d public-search
           --logLevel info
           --panicOnWarning
+
+      - name: Check that the search page uses the Hugo provider
+        run: grep -Fq 'provider:"hugo",searchClientURL:' exampleSite/public-search/search/index.html
