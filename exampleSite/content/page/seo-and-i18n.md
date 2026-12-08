@@ -373,20 +373,15 @@ When `gcse` is set, a search icon appears in the navbar that opens a search moda
 
 ### Built-in Client-Side Search
 
-The integrated client-side search requires JSON output to function. Ensure your `hugo.toml` includes the following `outputs` configuration:
-
-```toml
-[outputs]
-  home = ["HTML", "RSS", "JSON"]
-  section = ["HTML", "RSS"]
-  page = ["HTML"]
-```
-
-Enable the built-in search UI by configuring a provider:
+The theme can render a search page (a page with `layout: search`) and a navbar search overlay. Both run entirely in the visitor's browser and are powered by a search provider:
 
 | Param | Type | Default | Description |
 |-------|------|---------|-------------|
-| `[Params.search] provider` | string | `"fuse"` | Search provider to use. Set to `"none"` to disable the built-in search UI. |
+| `[Params.search] provider` | string | Automatic | Set to `"fuse"`, `"hugo"` (Hugo 0.172.0+), or `"none"` to disable the built-in search UI. |
+
+If you omit `provider`, the theme uses Hugo search when the site enables it.
+Otherwise, the theme uses Fuse when `[Params.search]` is present and disables
+the search UI when it is absent.
 
 ```toml
 [Params.search]
@@ -394,6 +389,15 @@ Enable the built-in search UI by configuring a provider:
 ```
 
 #### Search Index
+
+With the `fuse` provider the theme builds the index itself. It requires JSON output to function, so ensure your `hugo.toml` includes the following `outputs` configuration:
+
+```toml
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+  section = ["HTML", "RSS"]
+  page = ["HTML"]
+```
 
 The home page JSON output holds the index. Each entry has `title`, `url`,
 `excerpt`, `headings` (all headings of the page) and `content` (the plain
@@ -418,5 +422,47 @@ The index holds the full text of every page by default, which can become
 large on a big site. The two params above make it smaller: the example site
 index goes from 138 kB to 48 kB with `searchContentWords = 200`. Headings
 keep the results good when the body text is cut.
+
+With the `hugo` and `none` providers the JSON output is not used, and the
+theme publishes an empty array (`[]`) instead of the index.
+
+#### Hugo Search Provider
+
+Hugo 0.172.0 and newer can build the search index itself: a static, chunked
+index with language-specific stemming (34 languages plus CJK and Thai),
+searched by a small client module that Hugo publishes under `_search/`. The
+theme imports that module on demand — when the search overlay opens or the
+search page loads — and a query downloads only the index chunks it needs.
+No JSON output configuration is required.
+
+Enable the index in the site configuration. The theme selects Hugo search
+automatically when you omit `provider` under `[Params.search]`.
+
+```toml
+[search]
+  enable = true
+```
+
+What gets indexed is configured under `[search]`, not with `searchSections`
+and `searchContentWords` (those only shape the fuse index). This indexes
+regular pages and keeps the search page itself out of the index:
+
+```toml
+[search]
+  enable = true
+  [[search.includes]]
+    kind = "page"
+  [[search.excludes]]
+    path = "/search"
+```
+
+See [Configure search](https://gohugo.io/configuration/search/) for all
+options: weighted fields, section-level results anchored to the matching
+heading (`fragments = true`), filterable taxonomy and parameter facets,
+and more. In a multilingual site every language gets its own index with
+its own stemmer.
+
+Hugo marks the feature experimental; its configuration and client API may
+still change before it stabilizes.
 
 Search labels come from the theme's i18n files. To localize or customize labels, override the relevant translation keys in your site, such as `searchPlaceholder`, `searchResultsLabel`, `searchNoResultsText`, `searchPrevText`, and `searchNextText`.

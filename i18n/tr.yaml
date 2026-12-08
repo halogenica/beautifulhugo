@@ -59,8 +59,6 @@
   translation: "sonuç için "
 - id: searchErrorIndexLoad
   translation: "Arama indeksi yüklenirken hata oluştu."
-- id: searchErrorIndexLoading
-  translation: "Arama indeksi hâlâ yükleniyor."
 - id: searchPrevText
   translation: "Önceki"
 - id: searchNextText

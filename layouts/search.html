@@ -37,7 +37,11 @@
   <script>
     window.searchProviderConfig = {
      provider: "{{ $searchProvider }}",
+     {{- if eq $searchProvider "hugo" }}
+     searchClientURL: {{ partial "func/search-client.html" . }},
+     {{- else }}
      searchIndexURL: {{ "index.json" | relLangURL }},
+     {{- end }}
      searchPageURL: {{ "search" | relLangURL }}
     };
     window.searchConfig = {
@@ -47,7 +51,6 @@
      resultSingular: "{{ $search.result_singular | default (i18n "searchResultSingular" | default "result for " ) }}",
      resultPlural: "{{ $search.result_plural | default (i18n "searchResultPlural" | default "results for " ) }}",
      errorIndexLoad: "{{ $search.error_index_load | default (i18n "searchErrorIndexLoad" | default "Error loading search index." ) }}",
-     errorIndexLoading: "{{ $search.error_index_loading | default (i18n "searchErrorIndexLoading" | default "Search index is still loading." ) }}",
      prevText: "{{ $search.prev_text | default (i18n "searchPrevText" | default "Previous" ) }}",
      nextText: "{{ $search.next_text | default (i18n "searchNextText" | default "Next" ) }}",
      untitledText: "{{ $search.untitled_text | default (i18n "searchUntitledText" | default "Untitled" ) }}"

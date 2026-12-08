@@ -1,0 +1,20 @@
+{{- /*
+  Returns the permalink of the JavaScript search client module that Hugo
+  0.172.0+ embeds for the current site (site.SearchClient), or "" when
+  unavailable. Minified in production and always fingerprinted, like the
+  other theme assets. Call it only for the "hugo" search provider; by then
+  search-provider.html has already validated the Hugo version and that
+  site.SearchClient is set, so older Hugo versions never evaluate it.
+
+  The result is the partial's rendered output; like search-provider.html it
+  avoids `return` with a value, which is unreliable before Hugo 0.166.0.
+*/ -}}
+{{- $url := "" -}}
+{{- with site.SearchClient -}}
+  {{- $client := . -}}
+  {{- if hugo.IsProduction -}}
+    {{- $client = $client | minify -}}
+  {{- end -}}
+  {{- $url = ($client | fingerprint).RelPermalink -}}
+{{- end -}}
+{{- $url -}}

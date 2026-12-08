@@ -17,16 +17,19 @@
 {{ partial "vendor.html" "photoswipe-js" }}
 {{ partial "vendor.html" "photoswipe-lightbox-js" }}
 
-{{ if eq (partial "search-provider.html" .) "fuse" }}
+{{- $searchProvider := partial "search-provider.html" . }}
+{{- if eq $searchProvider "fuse" }}
 {{ partial "vendor.html" "fuse-js" }}
-{{ end }}
+{{- end }}
 
 {{- /* Theme JS is one bundle, loaded after every library it uses. */ -}}
 {{- $js := slice "js/main.js" }}
 {{- if ne ($.Param "toc") false }}{{ $js = $js | append "js/toc.js" }}{{ end }}
 {{- if .Site.Params.staticman }}{{ $js = $js | append "js/staticman.js" }}{{ end }}
 {{- $js = $js | append "js/load-photoswipe.js" }}
-{{- if eq (partial "search-provider.html" .) "fuse" }}{{ $js = $js | append "js/search-fuse.js" }}{{ end }}
+{{- if eq $searchProvider "fuse" }}{{ $js = $js | append "js/search-fuse.js" }}{{ end }}
+{{- if eq $searchProvider "hugo" }}{{ $js = $js | append "js/search-hugo.js" }}{{ end }}
+{{- if ne $searchProvider "none" }}{{ $js = $js | append "js/search-nav.js" }}{{ end }}
 {{ partial "js.html" (dict "paths" $js) }}
 
 {{ if .Site.Params.gcse }}

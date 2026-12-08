@@ -24,7 +24,11 @@
 <script>
   window.searchProviderConfig = {
     provider: "{{ $searchProvider }}",
+    {{- if eq $searchProvider "hugo" }}
+    searchClientURL: {{ partial "func/search-client.html" . }},
+    {{- else }}
     searchIndexURL: {{ "index.json" | relLangURL }},
+    {{- end }}
     searchPageURL: {{ "search" | relLangURL }}
   };
   window.searchConfig = {

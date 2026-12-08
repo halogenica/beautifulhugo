@@ -59,8 +59,6 @@
   translation: "rezultoj por "
 - id: searchErrorIndexLoad
   translation: "Eraro dum ŝargado de serĉindekso."
-- id: searchErrorIndexLoading
-  translation: "Serĉindekso ankoraŭ ŝargiĝas."
 - id: searchPrevText
   translation: "Antaŭa"
 - id: searchNextText

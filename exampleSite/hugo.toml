@@ -80,7 +80,8 @@ enableGitInfo = true
   sourceRepo = "https://github.com/halogenica/beautifulhugo/blob/master/exampleSite/"
 
   [Params.search]
-    provider = "fuse"
+    # Defaults to "hugo" when native search is enabled, or "fuse" otherwise.
+    # Set provider to "fuse", "hugo", or "none" to override this choice.
 
 [[Params.bigimg]]
   src = "/img/triangle.jpg"
@@ -270,3 +271,8 @@ enableGitInfo = true
 home = ["HTML", "RSS", "JSON"]
 section = ["HTML", "RSS"]
 page = ["HTML"]
+
+# Hugo's built-in client-side search index (Hugo 0.172.0+). The theme uses
+# this index unless [Params.search] sets a different provider.
+# [search]
+#   enable = true

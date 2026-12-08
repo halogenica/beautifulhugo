@@ -435,7 +435,7 @@ Beautiful Hugo supports five comment systems (Disqus, Giscus, Utterances, Cusdis
 
 ## Analytics & Search
 
-Google Analytics, Piwik/Matomo, and search (GCSE or built-in Fuse) are covered in [SEO & i18n](../seo-and-i18n/#analytics-and-search). The search index size is controlled with `Params.searchSections` and `Params.searchContentWords`; see [Search Index](../seo-and-i18n/#search-index).
+Google Analytics, Piwik/Matomo, and search (GCSE or the built-in search UI) are covered in [SEO & i18n](../seo-and-i18n/#analytics-and-search). The `fuse` provider builds its index in the home page JSON output; its size is controlled with `Params.searchSections` and `Params.searchContentWords`, see [Search Index](../seo-and-i18n/#search-index). The `hugo` provider uses the search index that Hugo 0.172.0+ can build itself, see [Hugo Search Provider](../seo-and-i18n/#hugo-search-provider).
 
 ## SEO Robot Meta Tags
 

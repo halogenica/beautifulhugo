@@ -59,8 +59,6 @@
   translation: "resultados para "
 - id: searchErrorIndexLoad
   translation: "Erro ao carregar o índice de busca."
-- id: searchErrorIndexLoading
-  translation: "O índice de busca ainda está carregando."
 - id: searchPrevText
   translation: "Anterior"
 - id: searchNextText

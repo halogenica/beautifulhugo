@@ -1,11 +1,20 @@
 {{- /*
   Builds the JSON search index read by `assets/js/search-fuse.js`.
 
+  Only the "fuse" provider reads this output: "hugo" builds its own index,
+  and "none" disables the search UI, so both skip the work and publish `[]`
+  instead of the full text of every page. The provider check wraps the body
+  instead of using an early `return` with a value, which is unreliable
+  before Hugo 0.166.0; the partial's output is its result.
+
   `Params.searchSections` limits the index to the listed content types; the
   entry `mainSections` expands to the site's main sections. Unset indexes
   every regular page. `Params.searchContentWords` truncates the indexed body
   to that many words; 0 (the default) keeps it whole.
 */ -}}
+{{- if ne (partial "search-provider.html" .) "fuse" -}}
+    {{- "[]" -}}
+{{- else -}}
 {{- $types := slice -}}
 {{- $configured := site.Params.searchSections -}}
 {{- if and $configured (not (reflect.IsSlice $configured)) -}}
@@ -43,3 +52,4 @@
     {{- end -}}
 {{- end -}}
 {{- $index | jsonify -}}
+{{- end -}}

@@ -59,8 +59,6 @@
   translation: "wyników dla "
 - id: searchErrorIndexLoad
   translation: "Błąd ładowania indeksu wyszukiwania."
-- id: searchErrorIndexLoading
-  translation: "Indeks wyszukiwania nadal się ładuje."
 - id: searchPrevText
   translation: "Poprzedni"
 - id: searchNextText
